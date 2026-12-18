@@ -1,0 +1,36 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {spawn} from 'node:child_process';
+import {mkdtempSync,rmSync,readFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {once} from 'node:events';
+import net from 'node:net';
+async function freePort(){const s=net.createServer();s.listen(0,'127.0.0.1');await once(s,'listening');const p=s.address().port;await new Promise(r=>s.close(r));return p}
+test('Loja, contas, pedidos e gestão',async t=>{
+ const dir=mkdtempSync(join(tmpdir(),'joca-test-')),port=await freePort();
+ const proc=spawn(process.execPath,['server.mjs'],{cwd:import.meta.dirname,env:{...process.env,PORT:String(port),DATA_DIR:dir,ADMIN_PASSWORD:'test-admin-password-123',MERCADOPAGO_ACCESS_TOKEN:''},stdio:['ignore','pipe','pipe']});
+ t.after(async()=>{proc.kill();await once(proc,'exit').catch(()=>{});rmSync(dir,{recursive:true,force:true})});
+ await once(proc.stdout,'data');
+ const base='http://127.0.0.1:'+port;
+ const get=(p,c)=>fetch(base+p,{headers:c?{Cookie:c}:{}});
+ const post=(p,b,c)=>fetch(base+'/api/'+p,{method:'POST',headers:{'Content-Type':'application/json',...(c?{Cookie:c}:{})},body:JSON.stringify(b)});
+ const cookie=r=>r.headers.get('set-cookie')?.split(';')[0];
+ assert.equal((await get('/')).status,200);
+ assert.equal((await get('/assets/hero.webp')).status,200);
+ assert.equal((await get('/api/admin')).status,401);
+ assert.equal((await post('admin-login',{password:'wrong'})).status,401);
+ let r=await post('admin-login',{password:'test-admin-password-123'});assert.equal(r.status,200);const admin=cookie(r);
+ const data=await (await get('/api/admin',admin)).json();assert.equal(data.config.products[0][1],149000);
+ r=await post('register',{name:'Cliente Teste',email:'teste@example.com',password:'password-test-123'});assert.equal(r.status,200);const customer=cookie(r);
+ r=await post('checkout',{name:'Cliente Teste',email:'teste@example.com',cep:'30000-000',items:{0:2}},customer);assert.equal(r.status,200);
+ const orders=await (await get('/api/orders',customer)).json();assert.equal(orders.orders[0].subtotal,298000);assert.equal(orders.orders[0].discount,29800);
+ assert.equal((await post('checkout',{name:'Teste',email:'teste@example.com',cep:'30000000',items:{0:-1}})).status,400);
+ assert.equal((await post('quote',{name:'Teste',phone:'31999999999',description:'Mesa sob medida'})).status,200);
+ const changed={...data.config,heroTitle:'Título de teste'};
+ assert.equal((await post('admin-config',{config:changed},admin)).status,200);
+ assert.equal((await (await get('/api/config')).json()).heroTitle,'Título de teste');
+ assert.equal((await post('admin-restore',{},admin)).status,200);
+ assert.equal((await (await get('/api/config')).json()).heroTitle,data.config.heroTitle);
+ assert.equal((await post('admin-config',{config:changed},customer)).status,401);
+});

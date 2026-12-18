@@ -1,0 +1,6 @@
+data
+.env
+*.zip
+demo
+node_modules
+.git

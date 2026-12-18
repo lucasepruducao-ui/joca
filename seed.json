@@ -1,0 +1,110 @@
+{
+  "products": [
+    [
+      "Mesa de Centro Vermelha",
+      149000,
+      "vermelha",
+      "Design rústico e cheio de personalidade para ambientes modernos e descontraídos.",
+      "Mesas de Centro"
+    ],
+    [
+      "Cama de Palete com Iluminação",
+      399000,
+      "cama",
+      "Conforto, estilo e um visual único para o seu quarto.",
+      "Móveis"
+    ],
+    [
+      "Conjunto de Jardim em Palete",
+      449000,
+      "jardim",
+      "Ideal para áreas externas, unindo conforto, robustez e beleza natural.",
+      "Móveis"
+    ],
+    [
+      "Mesa de Centro Rústica",
+      189000,
+      "Rustica",
+      "Mesa de madeira com acabamento rústico.",
+      "Mesas de Centro"
+    ],
+    [
+      "Mesa de Centro Colorida",
+      129000,
+      "colorida",
+      "Uma mesa de palete com detalhes coloridos.",
+      "Mesas de Centro"
+    ],
+    [
+      "Conjunto Modular em Palete",
+      549000,
+      "modular",
+      "Conjunto modular com assentos estofados.",
+      "Móveis"
+    ],
+    [
+      "Sofá Rústico em Palete",
+      349000,
+      "sofa",
+      "Sofá artesanal com estrutura de palete.",
+      "Móveis"
+    ],
+    [
+      "Jardineira de Madeira",
+      null,
+      "jardineiras",
+      "Suporte de madeira para vasos e plantas.",
+      "Jardineiras"
+    ],
+    [
+      "Casinha de Madeira",
+      null,
+      "casinhas",
+      "Casinha artesanal para pets.",
+      "Casinhas"
+    ],
+    [
+      "Poltrona de Palete",
+      null,
+      "moveis",
+      "Poltrona de madeira com almofadas.",
+      "Móveis"
+    ]
+  ],
+  "contact": {
+    "whatsapp": "",
+    "email": "",
+    "location": "",
+    "hours": "",
+    "instagram": "",
+    "facebook": "",
+    "youtube": ""
+  },
+  "shippingCents": null,
+  "heroTitle": "Móveis Rústicos e Luxuosos de Palete",
+  "heroText": "Peças exclusivas que unem o charme do rústico à sofisticação do design, com qualidade, durabilidade e produção artesanal.",
+  "paymentLink": "",
+  "affiliatePercent": 0,
+  "discountPercent": 10,
+  "heroSlides": [
+    [
+      "Ambiente de jardim",
+      "hero"
+    ],
+    [
+      "Conjunto de Jardim em Palete",
+      "jardim"
+    ],
+    [
+      "Sofá Rústico em Palete",
+      "sofa"
+    ]
+  ],
+  "colors": {
+    "bg": "#f3e7da",
+    "sand": "#e9d8c6",
+    "card": "#e6d2be",
+    "brown": "#55371f"
+  },
+  "affiliates": {}
+}

@@ -1,0 +1,16 @@
+import {readFileSync,writeFileSync,readdirSync,mkdirSync} from 'node:fs';
+import {join} from 'node:path';
+const base=import.meta.dirname, pub=join(base,'public'),out=join(base,'demo');
+mkdirSync(out,{recursive:true});
+const map={};
+for(const f of readdirSync(join(pub,'assets'))){if(f.endsWith('.webp'))map[f.slice(0,-5)]='data:image/webp;base64,'+readFileSync(join(pub,'assets',f)).toString('base64')}
+let html=readFileSync(join(pub,'index.html'),'utf8'),css=readFileSync(join(pub,'style.css'),'utf8'),js=readFileSync(join(pub,'app.js'),'utf8');
+html=html.replace('<link rel="stylesheet" href="/style.css">','<style>'+css+'</style>').replace('/assets/madeira.webp',map.madeira);
+js=js.replace("const asset=n=>String(n).startsWith('data:image/')?n:'/assets/'+n+'.webp';","const embeddedAssets="+JSON.stringify(map)+";\nconst asset=n=>String(n).startsWith('data:image/')?n:embeddedAssets[n]||'';");
+js="window.JOCA_DEMO=true;\n"+js;
+html=html.replace('<script src="/app.js"></script>','<script>'+js.replaceAll('</script','<\\/script')+'</script>');
+writeFileSync(join(out,'Joca_Landing_Demonstracao.html'),html);
+const seed=JSON.parse(readFileSync(join(base,'seed.json'),'utf8'));
+const preview=(title,body,script)=>'<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+title+'</title><style>'+css+'body{padding:5%;max-width:950px;margin:auto}section{padding:18px;background:var(--sand);margin:16px 0;border-radius:10px}</style><body><p class="eyebrow">PRÉVIA LOCAL · JOCA CRIAÇÕES</p><h1>'+title+'</h1>'+body+'<script>'+script.replaceAll('</script','<\\/script')+'</script></body></html>';
+writeFileSync(join(out,'Joca_Painel_Mestre_Previa.html'),preview('Painel Mestre','<p>Prévia visual. As alterações ficam neste navegador.</p><section><form id="form"><label>Título da capa<input id="title"></label><label>Descrição<textarea id="desc"></textarea></label><div id="items"></div><button class="primary">Salvar prévia local</button></form><p id="status" role="status"></p></section>',"const seed="+JSON.stringify(seed)+";let cfg=seed;try{cfg=JSON.parse(localStorage.getItem('joca-offline-draft'))||seed}catch{};const $=id=>document.getElementById(id);$('title').value=cfg.heroTitle;$('desc').value=cfg.heroText;cfg.products.forEach((p,i)=>{const l=document.createElement('label');l.textContent=p[0]+' · preço (R$)';const e=document.createElement('input');e.type='number';e.min=0;e.step='.01';e.value=p[1]==null?'':p[1]/100;e.dataset.i=i;l.append(e);$('items').append(l)});$('form').onsubmit=e=>{e.preventDefault();cfg.heroTitle=$('title').value;cfg.heroText=$('desc').value;document.querySelectorAll('[data-i]').forEach(x=>cfg.products[+x.dataset.i][1]=x.value===''?null:Math.round(+x.value*100));localStorage.setItem('joca-offline-draft',JSON.stringify(cfg));$('status').textContent='Rascunho salvo neste navegador.'}"));
+writeFileSync(join(out,'Joca_Painel_Cliente_Previa.html'),preview('Área do Cliente','<section><h2>Meus pedidos</h2><p>Entre na conta na versão com servidor para acompanhar seus pedidos.</p></section><section><h2>Benefício de cadastro</h2><p>Desconto de 10% nos produtos para clientes autenticados.</p></section>',''));
